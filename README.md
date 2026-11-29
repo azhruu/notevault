@@ -23,7 +23,7 @@
 - 📄 Duplicate note — one click copies the open note (same body and tags, titled "… (copy)", unpinned) and opens the copy, so a template or draft can be reused without copy-paste; trashed notes can't be duplicated
 - 📤 Export the open note as a `.md` file, and import `.md` files as new notes (first `#` heading becomes the title)
 - 📦 Export all notes — download the whole vault as one `.json` bundle (every note with its tags, pin and timestamps) for backup or moving browsers
-- 💾 Auto-save to `localStorage` on every keystroke
+- 💾 Auto-save to `localStorage` on every keystroke — the editor footer confirms it with "Saved just now" (then "Saved N mins ago")
 - 🛡️ Safe rendering — HTML is escaped before formatting, no injection
 - 📱 Responsive layout
 

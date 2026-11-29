@@ -10,6 +10,7 @@ let notes = load();
 let activeId = notes.length ? notes[0].id : null;
 let activeTag = null; // tag filter for the note list, null = show all
 let trashView = false; // viewing the trash bin instead of live notes
+let savedAt = null; // when the last autosave happened, null = nothing saved yet this visit
 let sortMode = loadSortMode();
 const THEMES = ["dark", "light"];
 let theme = loadTheme();
@@ -534,7 +535,10 @@ function renderCounts() {
   const lines = body ? body.split("\n").length : 0;
   const mins = readingTimeMinutes(body);
   $("counts").textContent = countWords(body) + " words · " + body.length + " characters · " + lines + " lines"
-    + (mins ? " · ~" + mins + " min read" : "");
+    + (mins ? " · ~" + mins + " min read" : "")
+    /* Autosave confirmation: every keystroke saves, so the footer says
+       when it last did — "Saved just now" right after typing. */
+    + (savedAt ? " · Saved " + relativeTime(savedAt, Date.now()) : "");
 }
 
 function togglePin() {
@@ -687,6 +691,7 @@ function touch() {
   n.updated = Date.now();
   notes.sort((a, b) => b.updated - a.updated);
   save();
+  savedAt = Date.now(); // the footer confirms the autosave happened
   $("preview").innerHTML = renderMarkdown(n.body);
   renderCounts();
   renderList();

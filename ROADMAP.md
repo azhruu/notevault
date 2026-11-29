@@ -25,3 +25,4 @@ Each item lands as one complete, tested change.
 - [x] Polish: relative timestamps in the note list — "Edited 3 hours ago" / "Deleted 2 days ago" at a glance instead of a full date string, with the exact date on hover; anything older than a few weeks falls back to the plain date
 - [x] Polish: tables (`| col |`) in the markdown preview — a header row plus a `| --- |` separator renders as a real `<table>`, with `:---:` / `---:` alignment, and inline formatting works inside cells
 - [x] Polish: one-line body preview in the note list — each note shows the first non-empty line of its body under the title (markdown markers stripped, cut to 60 characters with an ellipsis), so notes can be told apart without opening them
+- [x] Polish: autosave indicator in the editor footer — every keystroke saves, and the footer now confirms it with "Saved just now" (then "Saved N mins ago"), so there is no doubt the note persisted; nothing shows until the first edit of the visit
