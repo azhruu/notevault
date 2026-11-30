@@ -371,6 +371,8 @@ function noteSnippet(body) {
 
 function renderList() {
   const q = $("search").value.trim().toLowerCase();
+  /* Clear-search button: only shown while a search or tag filter is active. */
+  $("clearSearchBtn").hidden = !(q || activeTag);
   const ul = $("noteList");
   ul.innerHTML = "";
   /* In the trash, most recently deleted first; live notes use the chosen sort. */
@@ -761,6 +763,17 @@ $("emptyTrashBtn").addEventListener("click", emptyTrash);
 $("noteTitle").addEventListener("input", touch);
 $("editor").addEventListener("input", touch);
 $("search").addEventListener("input", renderList);
+/*
+ * Clear the search and tag filter in one click — the empty-list message
+ * tells users to clear the filter, but the search box had no button for
+ * it (only the tag bar's ✕ clear covered tags).
+ */
+function clearSearchFilter() {
+  $("search").value = "";
+  activeTag = null;
+  renderList(); renderTagFilter();
+}
+$("clearSearchBtn").addEventListener("click", clearSearchFilter);
 /* Sort picker: remembered across visits; re-renders the list on change. */
 $("sortSelect").value = sortMode;
 $("sortSelect").addEventListener("change", () => {

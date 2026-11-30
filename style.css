@@ -18,6 +18,11 @@ button.danger{background:none;border-color:var(--red);color:var(--red)}
 ul#noteList li.trashed{border-style:dashed;opacity:.8}
 ul#noteList{list-style:none;margin:6px 0 0;padding:0;overflow-y:auto}
 .sortrow{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}
+/* Search row: the clear button sits beside the search box, ghost-styled like the tag chips. */
+.searchrow{display:flex;gap:8px}
+.searchrow input{flex:1;min-width:0}
+.searchrow button{flex:none;background:var(--surface);border-color:var(--border);color:var(--muted);font-weight:400}
+.searchrow button:hover{color:var(--red);border-color:var(--red)}
 .sortrow select{flex:1;min-width:0}
 ul#noteList li{padding:9px 10px;border:1px solid var(--border);border-radius:8px;margin-bottom:8px;cursor:pointer}
 ul#noteList li.no-match{border:none;text-align:center;color:var(--muted);font-size:13px;cursor:default}

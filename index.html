@@ -11,7 +11,10 @@
   <h1>🗒️ NoteVault</h1>
   <button id="newBtn">+ New note</button>
   <button id="themeBtn" type="button" aria-pressed="false" title="Switch to light theme">☀️ Light theme</button>
-  <input id="search" placeholder="Search notes…">
+  <div class="searchrow">
+    <input id="search" placeholder="Search notes…">
+    <button id="clearSearchBtn" type="button" title="Clear the search and tag filter" hidden>✕</button>
+  </div>
   <label class="sortrow">Sort
     <select id="sortSelect" aria-label="Sort notes">
       <option value="updated">Recently updated</option>
@@ -46,7 +49,7 @@
     <div id="preview" class="preview"></div>
   </div>
   <footer id="counts" class="counts" aria-live="polite"></footer>
-  <p class="hint">Markdown supported: # headings, **bold**, *italic*, `code`, - lists, [links](url), ![images](url), &gt; blockquotes, --- horizontal rules, and ```fenced code blocks``` with syntax highlighting. Auto-saves locally. Export downloads the open note as a .md file; Copy puts the open note's markdown on the clipboard; Duplicate makes a copy of the open note and opens it; Export all downloads every note as one .json bundle; Import adds .md files as new notes. Deleted notes go to the Trash — restore them from there, or delete them forever.</p>
+  <p class="hint">Markdown supported: # headings, **bold**, *italic*, `code`, - lists, [links](url), ![images](url), &gt; blockquotes, --- horizontal rules, and ```fenced code blocks``` with syntax highlighting. Auto-saves locally. Export downloads the open note as a .md file; Copy puts the open note's markdown on the clipboard; Duplicate makes a copy of the open note and opens it; Export all downloads every note as one .json bundle; Import adds .md files as new notes. Deleted notes go to the Trash — restore them from there, or delete them forever. Click ✕ by the search box to clear the search and tag filter.</p>
 </main>
 <script src="app.js"></script>
 </body>
