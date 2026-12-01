@@ -72,5 +72,6 @@ textarea{resize:none;line-height:1.55}
 .preview th,.preview td{border:1px solid var(--border);padding:6px 10px;text-align:left}
 .preview th{background:var(--codebg)}
 .hint{color:var(--muted);font-size:12.5px;margin:0}
+.hint kbd{background:var(--surface);border:1px solid var(--border);border-bottom-width:2px;border-radius:5px;padding:1px 6px;font:inherit;font-weight:700;color:var(--text)}
 .counts{color:var(--muted);font-size:12.5px}
 @media(max-width:800px){body{flex-direction:column}aside{width:100%}.panes{grid-template-columns:1fr}}

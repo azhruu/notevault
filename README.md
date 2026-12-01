@@ -16,7 +16,8 @@
 - 🔢 Word & character count — live word, character and line count for the open note in the editor footer, plus a "~N min read" estimate (~200 wpm)
 - ↕️ Sort options — order the list by recently updated, recently created, or title A–Z (pinned notes always stay on top); your choice is remembered
 - 📌 Pin notes — pin important notes to the top of the list (📌 button in the toolbar, gold border in the list)
-- 🔎 Instant full-text search across titles and bodies — a ✕ button by the search box (shown only while filtering) clears the search and the tag filter in one click
+- 🔎 Instant full-text search across titles and bodies — a ✕ button by the search box (shown only while filtering) clears the search and the tag filter in one click; Esc in the search box clears it too
+- ⌨️ Keyboard shortcut — press **N** anywhere (except while typing) to start a new note; Esc leaves the title box again
 - 🪧 Empty-list message — when a search or tag filter matches nothing (or the vault or trash is empty), the list says so instead of going blank
 - 🏷️ Tags on notes with one-click tag filtering — click a tag chip on a note in the list (or in the filter bar) to show only notes with that tag; click again to clear
 - 📋 Copy note — one click copies the open note as markdown to the clipboard (with a fallback for browsers without clipboard access) and briefly confirms "✓ Copied"

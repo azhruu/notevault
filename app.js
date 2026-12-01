@@ -699,13 +699,17 @@ function touch() {
   renderList();
 }
 
-$("newBtn").addEventListener("click", () => {
-  /* A new note is live, so leave the trash view to show it. */
+/*
+ * New note: a fresh live note, so leave the trash view to show it.
+ * The N shortcut below calls the same function.
+ */
+function createNewNote() {
   if (trashView) { trashView = false; activeTag = null; }
   const n = { id: Date.now(), title: "", body: "", tags: [], pinned: false, deleted: false, deletedAt: null, created: Date.now(), updated: Date.now() };
   notes.unshift(n); activeId = n.id; save(); renderAll();
   $("noteTitle").focus();
-});
+}
+$("newBtn").addEventListener("click", createNewNote);
 /* Theme toggle: flips dark/light and remembers the choice. */
 $("themeBtn").addEventListener("click", toggleTheme);
 $("pinBtn").addEventListener("click", togglePin);
@@ -763,6 +767,35 @@ $("emptyTrashBtn").addEventListener("click", emptyTrash);
 $("noteTitle").addEventListener("input", touch);
 $("editor").addEventListener("input", touch);
 $("search").addEventListener("input", renderList);
+/* Esc in the search box clears the search and tag filter — same as the ✕ button. */
+$("search").addEventListener("keydown", (e) => {
+  if (e.key === "Escape") clearSearchFilter();
+});
+/*
+ * Keyboard shortcut: press N anywhere except while typing in a field to
+ * open a fresh note, so starting a note never needs the mouse. Ctrl/Cmd/
+ * Alt+N are left alone for the browser, and Esc in the title box leaves
+ * it again (the editor keeps focus for writing).
+ */
+function isTypingTarget(el) {
+  if (!el) return false;
+  const tag = (el.tagName || "").toLowerCase();
+  return tag === "input" || tag === "textarea" || tag === "select" || el.isContentEditable === true;
+}
+function newNoteShortcut(event) {
+  if (!event || (event.key !== "n" && event.key !== "N")) return false;
+  if (event.ctrlKey || event.metaKey || event.altKey) return false;
+  return !isTypingTarget(event.target);
+}
+document.addEventListener("keydown", (e) => {
+  if (newNoteShortcut(e)) {
+    e.preventDefault();
+    createNewNote();
+  }
+});
+$("noteTitle").addEventListener("keydown", (e) => {
+  if (e.key === "Escape") $("noteTitle").blur();
+});
 /*
  * Clear the search and tag filter in one click — the empty-list message
  * tells users to clear the filter, but the search box had no button for
