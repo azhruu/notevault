@@ -381,7 +381,9 @@ function renderList() {
     : sortNotes(visibleNotes());
   let shown = 0;
   for (const n of ordered) {
-    if (q && !(n.title + " " + n.body).toLowerCase().includes(q)) continue;
+    /* Search covers titles, bodies and tag names, so typing a tag finds
+       its notes just like the one-click tag filter does. */
+    if (q && !(n.title + " " + n.body + " " + n.tags.join(" ")).toLowerCase().includes(q)) continue;
     if (activeTag && !n.tags.includes(activeTag)) continue;
     shown++;
     const li = document.createElement("li");
