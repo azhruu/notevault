@@ -768,6 +768,22 @@ $("trashBtn").addEventListener("click", toggleTrashView);
 $("emptyTrashBtn").addEventListener("click", emptyTrash);
 $("noteTitle").addEventListener("input", touch);
 $("editor").addEventListener("input", touch);
+/*
+ * Tab in the editor inserts two spaces instead of moving focus away —
+ * code blocks and nested lists need indentation, and without this the
+ * Tab key jumps out of the textarea mid-thought. Shift+Tab is left
+ * alone (browser focus behaviour). The caret lands after the spaces,
+ * and touch() saves the edit like any other keystroke.
+ */
+$("editor").addEventListener("keydown", (e) => {
+  if (e.key !== "Tab" || e.shiftKey) return;
+  e.preventDefault();
+  const ta = $("editor");
+  const start = ta.selectionStart, end = ta.selectionEnd;
+  ta.value = ta.value.slice(0, start) + "  " + ta.value.slice(end);
+  ta.selectionStart = ta.selectionEnd = start + 2;
+  touch();
+});
 $("search").addEventListener("input", renderList);
 /* Esc in the search box clears the search and tag filter — same as the ✕ button. */
 $("search").addEventListener("keydown", (e) => {
