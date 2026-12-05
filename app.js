@@ -357,7 +357,10 @@ function relativeTime(ts, now) {
 /*
  * List snippet: the first non-empty line of the body, with its markdown
  * markers stripped, cut to 60 characters — so the list shows what a note
- * is about, not just its title. An empty body has no snippet.
+ * is about, not just its title. Links and images show as their plain
+ * text (`[docs](https://…)` reads as `docs`, `![alt](url)` as `alt`),
+ * and a task-list `[ ]` marker is dropped, so the snippet never shows
+ * raw markup. An empty body has no snippet.
  */
 function noteSnippet(body) {
   const line = (body || "").split("\n").map((l) => l.trim()).find((l) => l);
@@ -365,6 +368,9 @@ function noteSnippet(body) {
   const plain = line
     .replace(/^#{1,6}\s+/, "").replace(/^>\s?/, "")
     .replace(/^[-*]\s+/, "").replace(/^\d+\.\s+/, "")
+    .replace(/^\[([ xX])\]\s+/, "")
+    .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
     .replace(/[*_`~]/g, "");
   return plain.length > 60 ? plain.slice(0, 60).trimEnd() + "…" : plain;
 }
