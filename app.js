@@ -4,6 +4,7 @@
 const KEY = "notevault-v1";
 const SORT_KEY = "notevault-sort-v1";
 const THEME_KEY = "notevault-theme-v1";
+const SEEDED_KEY = "notevault-seeded-v1"; // the welcome note is seeded once only
 const $ = (id) => document.getElementById(id);
 
 let notes = load();
@@ -862,10 +863,22 @@ $("tagInput").addEventListener("keydown", (e) => {
   }
 });
 
+/*
+ * The welcome note is for the very first visit only. It used to be
+ * re-created on every load while the vault was empty — so deleting
+ * every note and coming back resurrected it. A seeded flag records
+ * that the first visit already happened; an empty vault after that
+ * stays empty, as the empty-list message already says.
+ */
 if (!notes.length) {
-  notes = [{ id: Date.now(), title: "Welcome", tags: ["welcome"], pinned: false, deleted: false, deletedAt: null, created: Date.now(), updated: Date.now(),
-    body: "# Welcome to NoteVault\n\nWrite **markdown** on the left, see it *live* on the right.\n\n- Create notes\n- Search instantly\n- Tag notes and filter by tag\n- Everything stays in your browser" }];
-  activeId = notes[0].id; save();
+  let seeded = false;
+  try { seeded = localStorage.getItem(SEEDED_KEY) === "1"; } catch { /* fall through */ }
+  if (!seeded) {
+    notes = [{ id: Date.now(), title: "Welcome", tags: ["welcome"], pinned: false, deleted: false, deletedAt: null, created: Date.now(), updated: Date.now(),
+      body: "# Welcome to NoteVault\n\nWrite **markdown** on the left, see it *live* on the right.\n\n- Create notes\n- Search instantly\n- Tag notes and filter by tag\n- Everything stays in your browser" }];
+    activeId = notes[0].id; save();
+    try { localStorage.setItem(SEEDED_KEY, "1"); } catch { /* private mode */ }
+  }
 }
 applyTheme();
 renderAll();
