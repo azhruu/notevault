@@ -818,6 +818,16 @@ function newNoteShortcut(event) {
  * the mouse either. Ctrl/Cmd/Alt+T are left alone for the browser
  * (reopen closed tab).
  */
+/*
+ * Same idea for search: press / anywhere except while typing to jump to
+ * the search box, so filtering the vault never needs the mouse either.
+ * Ctrl/Cmd/Alt+/ are left alone for the browser.
+ */
+function searchShortcut(event) {
+  if (!event || event.key !== "/") return false;
+  if (event.ctrlKey || event.metaKey || event.altKey) return false;
+  return !isTypingTarget(event.target);
+}
 function themeShortcut(event) {
   if (!event || (event.key !== "t" && event.key !== "T")) return false;
   if (event.ctrlKey || event.metaKey || event.altKey) return false;
@@ -827,6 +837,13 @@ document.addEventListener("keydown", (e) => {
   if (newNoteShortcut(e)) {
     e.preventDefault();
     createNewNote();
+    return;
+  }
+  if (searchShortcut(e)) {
+    e.preventDefault();
+    const search = $("search");
+    search.scrollIntoView({ block: "nearest" });
+    search.focus();
     return;
   }
   if (themeShortcut(e)) {

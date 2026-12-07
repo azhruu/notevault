@@ -17,7 +17,7 @@
 - ↕️ Sort options — order the list by recently updated, recently created, or title A–Z (pinned notes always stay on top); your choice is remembered
 - 📌 Pin notes — pin important notes to the top of the list (📌 button in the toolbar, gold border in the list)
 - 🔎 Instant full-text search across titles, bodies and tag names — a ✕ button by the search box (shown only while filtering) clears the search and the tag filter in one click; Esc in the search box clears it too
-- ⌨️ Keyboard shortcut — press **N** anywhere (except while typing) to start a new note; Esc leaves the title box again. Press **T** anywhere to switch the theme. Tab in the editor inserts two spaces instead of moving focus away, so code blocks and nested lists can be indented
+- ⌨️ Keyboard shortcut — press **N** anywhere (except while typing) to start a new note; Esc leaves the title box again. Press **/** anywhere to jump to the search box. Press **T** anywhere to switch the theme. Tab in the editor inserts two spaces instead of moving focus away, so code blocks and nested lists can be indented
 - 👋 Welcome note — a short getting-started note appears on the very first visit only; deleting every note leaves an empty vault instead of bringing it back
 - 🪧 Empty-list message — when a search or tag filter matches nothing (or the vault or trash is empty), the list says so instead of going blank
 - 🏷️ Tags on notes with one-click tag filtering — click a tag chip on a note in the list (or in the filter bar) to show only notes with that tag; click again to clear
