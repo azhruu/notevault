@@ -782,7 +782,44 @@ $("editor").addEventListener("input", touch);
  * alone (browser focus behaviour). The caret lands after the spaces,
  * and touch() saves the edit like any other keystroke.
  */
+/*
+ * Ctrl/Cmd+B and Ctrl/Cmd+I wrap the editor selection in **bold** /
+ * *italic* markers (or unwrap it when it is already wrapped), so
+ * formatting never means typing the markers by hand. With nothing
+ * selected, the marker pair is inserted and the caret lands between
+ * them, ready to type. Pure: returns the new text and selection.
+ */
+function wrapSelection(text, start, end, marker) {
+  const selected = text.slice(start, end);
+  const m = marker.length;
+  /* A single * must not match half of a **bold** pair: Ctrl+I on bold
+     text adds italic around it (***both***) instead of stripping a star. */
+  const boldPair = marker === "*" && (selected.startsWith("**") || text.slice(start - 2, start) === "**");
+  if (!boldPair && selected.length >= 2 * m && selected.startsWith(marker) && selected.endsWith(marker)) {
+    const inner = selected.slice(m, -m);
+    return { value: text.slice(0, start) + inner + text.slice(end), start, end: start + inner.length };
+  }
+  if (!boldPair && start >= m && text.slice(start - m, start) === marker && text.slice(end, end + m) === marker) {
+    return { value: text.slice(0, start - m) + selected + text.slice(end + m), start: start - m, end: end - m };
+  }
+  return {
+    value: text.slice(0, start) + marker + selected + marker + text.slice(end),
+    start: start + m,
+    end: end + m,
+  };
+}
 $("editor").addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === "b" || e.key === "B" || e.key === "i" || e.key === "I")) {
+    e.preventDefault();
+    const ta = $("editor");
+    const marker = (e.key === "b" || e.key === "B") ? "**" : "*";
+    const next = wrapSelection(ta.value, ta.selectionStart, ta.selectionEnd, marker);
+    ta.value = next.value;
+    ta.selectionStart = next.start;
+    ta.selectionEnd = next.end;
+    touch();
+    return;
+  }
   if (e.key !== "Tab" || e.shiftKey) return;
   e.preventDefault();
   const ta = $("editor");
