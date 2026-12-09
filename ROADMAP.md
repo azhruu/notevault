@@ -35,3 +35,4 @@ Each item lands as one complete, tested change.
 - [x] Polish: list snippets show link and image text, not markup — a first line of `[docs](https://…)` or `![alt](url)` previews as `docs` / `alt`, and a task-list `[ ]` marker is dropped, so the snippet reads as plain text instead of raw markdown
 - [x] Polish: / focuses the search box — same anywhere-but-typing rule as the N and T shortcuts, so filtering the vault never needs the mouse
 - [x] Polish: Ctrl/Cmd+B and Ctrl/Cmd+I in the editor wrap the selection in **bold** / *italic* markers (pressing again unwraps), and with nothing selected insert the marker pair with the caret between them — formatting no longer means typing the markers by hand; the edit autosaves like any other keystroke
+- [x] Polish: headings h4–h6 (`####` to `######`) in the markdown preview — deeper sections render as real headings like h1–h3, while seven `#` or `#tag` without a space stays plain text

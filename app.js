@@ -256,9 +256,13 @@ function renderMarkdown(src) {
     }
     if (inList) { html += "</ul>"; inList = false; }
     if (inOrdered) { html += "</ol>"; inOrdered = false; }
-    if (/^###\s/.test(line)) html += "<h3>" + inline(line.slice(4)) + "</h3>";
-    else if (/^##\s/.test(line)) html += "<h2>" + inline(line.slice(3)) + "</h2>";
-    else if (/^#\s/.test(line)) html += "<h1>" + inline(line.slice(2)) + "</h1>";
+    /* Headings h1-h6: one to six `#` then a space. Seven or more, or
+       no space (`#tag`), stays a paragraph, as in standard markdown. */
+    const heading = /^(#{1,6})\s+(.*)$/.exec(line);
+    if (heading) {
+      const level = heading[1].length;
+      html += "<h" + level + ">" + inline(heading[2]) + "</h" + level + ">";
+    }
     else if (line.trim()) html += "<p>" + inline(line) + "</p>";
   }
   if (inList) html += "</ul>";
