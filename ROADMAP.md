@@ -36,3 +36,4 @@ Each item lands as one complete, tested change.
 - [x] Polish: / focuses the search box — same anywhere-but-typing rule as the N and T shortcuts, so filtering the vault never needs the mouse
 - [x] Polish: Ctrl/Cmd+B and Ctrl/Cmd+I in the editor wrap the selection in **bold** / *italic* markers (pressing again unwraps), and with nothing selected insert the marker pair with the caret between them — formatting no longer means typing the markers by hand; the edit autosaves like any other keystroke
 - [x] Polish: headings h4–h6 (`####` to `######`) in the markdown preview — deeper sections render as real headings like h1–h3, while seven `#` or `#tag` without a space stays plain text
+- [x] Polish: underscore emphasis (`__bold__` / `_italic_`) in the markdown preview — renders as `<strong>` / `<em>` like `**` and `*`, while `snake_case_names` stay literal (the single-underscore rule needs a word boundary on both sides)

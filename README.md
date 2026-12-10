@@ -12,7 +12,7 @@
 - 🕐 Relative timestamps in the note list — "Edited 3 hours ago" instead of a full date string (hover for the exact date); trashed notes show "Deleted … ago" the same way
 - 📝 List preview — each note shows a one-line snippet of its body under the title (first line, markdown markers stripped — links and images show as their plain text — cut at 60 characters), so notes can be told apart without opening them
 - 🌓 Dark/light theme toggle — switch the whole UI (editor, preview, code blocks) between dark and light; your choice is remembered, otherwise it follows your OS setting. Press **T** anywhere (except while typing) to flip the theme without the mouse
-- ✍️ Split editor with **live markdown preview** (headings h1–h6, bold, italic, strikethrough, inline code, fenced code blocks with syntax highlighting, bullet and numbered lists, task-list checkboxes, links, images, blockquotes, horizontal rules, tables with column alignment)
+- ✍️ Split editor with **live markdown preview** (headings h1–h6, bold, italic (both `**`/`*` and `__`/`_` forms; `snake_case` stays literal), strikethrough, inline code, fenced code blocks with syntax highlighting, bullet and numbered lists, task-list checkboxes, links, images, blockquotes, horizontal rules, tables with column alignment)
 - 🔢 Word & character count — live word, character and line count for the open note in the editor footer, plus a "~N min read" estimate (~200 wpm)
 - ↕️ Sort options — order the list by recently updated, recently created, or title A–Z (pinned notes always stay on top); your choice is remembered
 - 📌 Pin notes — pin important notes to the top of the list (📌 button in the toolbar, gold border in the list)

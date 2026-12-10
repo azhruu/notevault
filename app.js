@@ -160,6 +160,12 @@ function renderMarkdown(src) {
   const inline = (s) => s
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
     .replace(/\*([^*]+)\*/g, "<em>$1</em>")
+    /* Underscore emphasis too: `__bold__` and `_italic_`, like ** and *.
+       The single-underscore rule needs a non-word character (or the
+       start) before it and no word character after the closing one,
+       so snake_case_names in prose stay literal. */
+    .replace(/__([^_]+)__/g, "<strong>$1</strong>")
+    .replace(/(^|[^A-Za-z0-9_])_([^_\n]+)_(?![A-Za-z0-9_])/g, "$1<em>$2</em>")
     .replace(/`([^`]+)`/g, "<code>$1</code>")
     /* Strikethrough: `~~text~~` renders as <del>, like bold and italic. */
     .replace(/~~([^~]+)~~/g, "<del>$1</del>")
