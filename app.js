@@ -818,7 +818,40 @@ function wrapSelection(text, start, end, marker) {
     end: end + m,
   };
 }
+/*
+ * Ctrl/Cmd+K turns the editor selection into a markdown link, so
+ * linking never means typing the brackets by hand. Selected text
+ * becomes the link text with the "https://" placeholder selected,
+ * ready to type or paste the address over; a selected URL becomes
+ * the address with "link text" selected instead; with nothing
+ * selected a whole link skeleton is inserted, link text selected.
+ * Pure: returns the new text and selection.
+ */
+function makeLinkSelection(text, start, end) {
+  const selected = text.slice(start, end);
+  if (/^https?:\/\/\S+$/.test(selected)) {
+    const value = text.slice(0, start) + "[link text](" + selected + ")" + text.slice(end);
+    return { value, start: start + 1, end: start + 10 };
+  }
+  if (selected) {
+    const value = text.slice(0, start) + "[" + selected + "](https://)" + text.slice(end);
+    const urlStart = start + selected.length + 3;
+    return { value, start: urlStart, end: urlStart + 8 };
+  }
+  const value = text.slice(0, start) + "[link text](https://)" + text.slice(end);
+  return { value, start: start + 1, end: start + 10 };
+}
 $("editor").addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === "k" || e.key === "K")) {
+    e.preventDefault();
+    const ta = $("editor");
+    const next = makeLinkSelection(ta.value, ta.selectionStart, ta.selectionEnd);
+    ta.value = next.value;
+    ta.selectionStart = next.start;
+    ta.selectionEnd = next.end;
+    touch();
+    return;
+  }
   if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === "b" || e.key === "B" || e.key === "i" || e.key === "I")) {
     e.preventDefault();
     const ta = $("editor");
