@@ -793,8 +793,9 @@ $("editor").addEventListener("input", touch);
  * and touch() saves the edit like any other keystroke.
  */
 /*
- * Ctrl/Cmd+B and Ctrl/Cmd+I wrap the editor selection in **bold** /
- * *italic* markers (or unwrap it when it is already wrapped), so
+ * Ctrl/Cmd+B, Ctrl/Cmd+I and Ctrl/Cmd+` wrap the editor selection in
+ * **bold**, *italic* or `code` markers (or unwrap it when it is
+ * already wrapped), so
  * formatting never means typing the markers by hand. With nothing
  * selected, the marker pair is inserted and the caret lands between
  * them, ready to type. Pure: returns the new text and selection.
@@ -852,10 +853,10 @@ $("editor").addEventListener("keydown", (e) => {
     touch();
     return;
   }
-  if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === "b" || e.key === "B" || e.key === "i" || e.key === "I")) {
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === "b" || e.key === "B" || e.key === "i" || e.key === "I" || e.key === "`")) {
     e.preventDefault();
     const ta = $("editor");
-    const marker = (e.key === "b" || e.key === "B") ? "**" : "*";
+    const marker = (e.key === "b" || e.key === "B") ? "**" : (e.key === "`" ? "`" : "*");
     const next = wrapSelection(ta.value, ta.selectionStart, ta.selectionEnd, marker);
     ta.value = next.value;
     ta.selectionStart = next.start;
