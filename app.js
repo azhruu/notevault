@@ -169,6 +169,8 @@ function renderMarkdown(src) {
     .replace(/`([^`]+)`/g, "<code>$1</code>")
     /* Strikethrough: `~~text~~` renders as <del>, like bold and italic. */
     .replace(/~~([^~]+)~~/g, "<del>$1</del>")
+    /* Highlight: `==text==` renders as <mark>, for the line that matters. */
+    .replace(/==([^=]+)==/g, "<mark>$1</mark>")
     /* Images first: `![alt](url)` would otherwise match the link rule below and leave a stray `!`. Only http(s) URLs, like links. */
     .replace(/!\[([^\]]*)\]\((https?:[^)\s]+)\)/g, '<img src="$2" alt="$1">')
     .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
