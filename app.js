@@ -173,7 +173,23 @@ function renderMarkdown(src) {
     .replace(/==([^=]+)==/g, "<mark>$1</mark>")
     /* Images first: `![alt](url)` would otherwise match the link rule below and leave a stray `!`. Only http(s) URLs, like links. */
     .replace(/!\[([^\]]*)\]\((https?:[^)\s]+)\)/g, '<img src="$2" alt="$1">')
-    .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+    .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+    /* Bare URLs auto-link too: a pasted https:// address becomes a link
+       without the [text](url) syntax. Only a URL at the start or after
+       whitespace/a bracket matches, so the address inside an existing
+       link's href="..." (or an image's src) is never re-wrapped, and
+       trailing sentence punctuation stays outside the link. */
+    .replace(/(^|[\s(\[{])(https?:\/\/[^\s<]+)/g, (m, before, url) => {
+      let trail = "";
+      const count = (ch) => url.split(ch).length - 1;
+      while (/[.,;:!?]$/.test(url)
+        || (url.endsWith(")") && count(")") > count("("))
+        || (url.endsWith("]") && count("]") > count("["))) {
+        trail = url.slice(-1) + trail;
+        url = url.slice(0, -1);
+      }
+      return before + '<a href="' + url + '" target="_blank" rel="noopener">' + url + "</a>" + trail;
+    });
   let html = "", inList = false, inOrdered = false, inCode = false, codeLang = "", codeBuf = [];
   /* Blockquotes: consecutive `> ` lines gather into one <blockquote>. */
   let inQuote = false, quoteBuf = [];
