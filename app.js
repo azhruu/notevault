@@ -189,7 +189,14 @@ function renderMarkdown(src) {
         url = url.slice(0, -1);
       }
       return before + '<a href="' + url + '" target="_blank" rel="noopener">' + url + "</a>" + trail;
-    });
+    })
+    /* Bare email addresses auto-link too, as mailto: links. Like bare
+       URLs, only an address at the start or after whitespace/a bracket
+       matches, so an address inside an existing link's href or link
+       text is never re-wrapped; the pattern ends at the top-level
+       domain, so trailing sentence punctuation stays outside. */
+    .replace(/(^|[\s({])([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})/g,
+      '$1<a href="mailto:$2">$2</a>');
   let html = "", inList = false, inOrdered = false, inCode = false, codeLang = "", codeBuf = [];
   /* Blockquotes: consecutive `> ` lines gather into one <blockquote>. */
   let inQuote = false, quoteBuf = [];
