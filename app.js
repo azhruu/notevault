@@ -243,7 +243,12 @@ function renderMarkdown(src) {
       html += "<hr>";
       continue;
     }
-    if (/^\s*-\s+/.test(line)) {
+    /* Bullet lists: `-`, `*` and `+` markers all open one, as in
+       standard markdown — only `-` used to, so a pasted `* item`
+       list rendered as plain paragraphs. A `***` rule is already
+       handled above, and `**bold**` has no space after the marker,
+       so neither is mistaken for a bullet. */
+    if (/^\s*[-*+]\s+/.test(line)) {
       if (inOrdered) { html += "</ol>"; inOrdered = false; }
       if (!inList) { html += "<ul>"; inList = true; }
       /* Task list: `- [ ]` / `- [x]` renders as a (read-only) checkbox. */
@@ -251,7 +256,7 @@ function renderMarkdown(src) {
       if (task) {
         html += '<li class="task"><input type="checkbox" disabled' + (task[1].toLowerCase() === "x" ? " checked" : "") + '> ' + inline(task[2]) + "</li>";
       } else {
-        html += "<li>" + inline(line.replace(/^\s*-\s+/, "")) + "</li>";
+        html += "<li>" + inline(line.replace(/^\s*[-*+]\s+/, "")) + "</li>";
       }
       continue;
     }
@@ -403,7 +408,7 @@ function noteSnippet(body) {
   if (!line) return "";
   const plain = line
     .replace(/^#{1,6}\s+/, "").replace(/^>\s?/, "")
-    .replace(/^[-*]\s+/, "").replace(/^\d+\.\s+/, "")
+    .replace(/^[-*+]\s+/, "").replace(/^\d+\.\s+/, "")
     .replace(/^\[([ xX])\]\s+/, "")
     .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
     .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
