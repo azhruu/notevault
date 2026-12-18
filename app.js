@@ -823,8 +823,9 @@ $("editor").addEventListener("input", touch);
  * and touch() saves the edit like any other keystroke.
  */
 /*
- * Ctrl/Cmd+B, Ctrl/Cmd+I, Ctrl/Cmd+` and Ctrl/Cmd+Shift+X wrap the
- * editor selection in **bold**, *italic*, `code` or ~~strikethrough~~
+ * Ctrl/Cmd+B, Ctrl/Cmd+I, Ctrl/Cmd+`, Ctrl/Cmd+Shift+X and
+ * Ctrl/Cmd+Shift+H wrap the editor selection in **bold**, *italic*,
+ * `code`, ~~strikethrough~~ or ==highlight==
  * markers (or unwrap it when it is already wrapped), so
  * formatting never means typing the markers by hand. With nothing
  * selected, the marker pair is inserted and the caret lands between
@@ -883,11 +884,12 @@ $("editor").addEventListener("keydown", (e) => {
     touch();
     return;
   }
-  /* Strikethrough needs Shift too, so plain Ctrl/Cmd+X stays Cut. */
-  if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === "b" || e.key === "B" || e.key === "i" || e.key === "I" || e.key === "`" || (e.shiftKey && (e.key === "x" || e.key === "X")))) {
+  /* Strikethrough and highlight need Shift too, so plain Ctrl/Cmd+X
+     stays Cut and plain Ctrl/Cmd+H stays browser history. */
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === "b" || e.key === "B" || e.key === "i" || e.key === "I" || e.key === "`" || (e.shiftKey && (e.key === "x" || e.key === "X" || e.key === "h" || e.key === "H")))) {
     e.preventDefault();
     const ta = $("editor");
-    const marker = (e.key === "b" || e.key === "B") ? "**" : (e.key === "`" ? "`" : ((e.key === "x" || e.key === "X") ? "~~" : "*"));
+    const marker = (e.key === "b" || e.key === "B") ? "**" : (e.key === "`" ? "`" : ((e.key === "x" || e.key === "X") ? "~~" : ((e.key === "h" || e.key === "H") ? "==" : "*")));
     const next = wrapSelection(ta.value, ta.selectionStart, ta.selectionEnd, marker);
     ta.value = next.value;
     ta.selectionStart = next.start;
