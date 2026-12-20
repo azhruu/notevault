@@ -260,10 +260,18 @@ function renderMarkdown(src) {
       }
       continue;
     }
-    /* Ordered list: `1. ` lines gather into an <ol> (numbering is the author's). */
-    if (/^\s*\d+\.\s+/.test(line)) {
+    /* Ordered list: `1. ` lines gather into an <ol>. The first item's
+       number is the author's starting point, so a list that begins at
+       `3.` (continuing steps after a paragraph, say) keeps it via the
+       start attribute instead of restarting at 1. */
+    const ordered = /^\s*(\d+)\.\s+/.exec(line);
+    if (ordered) {
       if (inList) { html += "</ul>"; inList = false; }
-      if (!inOrdered) { html += "<ol>"; inOrdered = true; }
+      if (!inOrdered) {
+        const start = parseInt(ordered[1], 10);
+        html += start > 1 ? '<ol start="' + start + '">' : "<ol>";
+        inOrdered = true;
+      }
       html += "<li>" + inline(line.replace(/^\s*\d+\.\s+/, "")) + "</li>";
       continue;
     }
