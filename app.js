@@ -881,7 +881,43 @@ function makeLinkSelection(text, start, end) {
   const value = text.slice(0, start) + "[link text](https://)" + text.slice(end);
   return { value, start: start + 1, end: start + 10 };
 }
+/*
+ * Ctrl/Cmd+Shift+Q toggles the selected lines as a blockquote: every
+ * line the selection touches gains a "> " prefix, and pressing it
+ * again (when every touched non-empty line is already quoted) strips
+ * the prefixes. With nothing selected it quotes the current line.
+ * Pure: returns the new text and a selection covering the touched lines.
+ */
+function quoteSelection(text, start, end) {
+  const lineStart = text.lastIndexOf("\n", start - 1) + 1;
+  /* A selection ending exactly at a line start does not touch that line. */
+  const effectiveEnd = end > start && text[end - 1] === "\n" ? end - 1 : end;
+  let lineEnd = text.indexOf("\n", effectiveEnd);
+  if (lineEnd === -1) lineEnd = text.length;
+  const block = text.slice(lineStart, lineEnd);
+  const lines = block.split("\n");
+  const quoted = lines.every((l) => l.trim() === "" || l.startsWith("> ") || l === ">");
+  const next = lines.map((l) => {
+    if (l.trim() === "") return l;
+    return quoted ? l.replace(/^> ?/, "") : "> " + l;
+  }).join("\n");
+  return {
+    value: text.slice(0, lineStart) + next + text.slice(lineEnd),
+    start: lineStart,
+    end: lineStart + next.length,
+  };
+}
 $("editor").addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey && (e.key === "q" || e.key === "Q")) {
+    e.preventDefault();
+    const ta = $("editor");
+    const next = quoteSelection(ta.value, ta.selectionStart, ta.selectionEnd);
+    ta.value = next.value;
+    ta.selectionStart = next.start;
+    ta.selectionEnd = next.end;
+    touch();
+    return;
+  }
   if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === "k" || e.key === "K")) {
     e.preventDefault();
     const ta = $("editor");
