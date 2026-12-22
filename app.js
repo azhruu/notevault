@@ -826,9 +826,9 @@ $("editor").addEventListener("input", touch);
 /*
  * Tab in the editor inserts two spaces instead of moving focus away —
  * code blocks and nested lists need indentation, and without this the
- * Tab key jumps out of the textarea mid-thought. Shift+Tab is left
- * alone (browser focus behaviour). The caret lands after the spaces,
- * and touch() saves the edit like any other keystroke.
+ * Tab key jumps out of the textarea mid-thought. Shift+Tab outdents
+ * the touched lines by the same step. The caret lands after the
+ * spaces, and touch() saves the edit like any other keystroke.
  */
 /*
  * Ctrl/Cmd+B, Ctrl/Cmd+I, Ctrl/Cmd+`, Ctrl/Cmd+Shift+X and
@@ -907,6 +907,35 @@ function quoteSelection(text, start, end) {
     end: lineStart + next.length,
   };
 }
+/*
+ * Shift+Tab in the editor outdents the touched lines: up to two
+ * leading spaces (the same step Tab inserts) come off every line the
+ * selection touches, or just the current line with nothing selected.
+ * A leading tab counts as one step too. Lines with no indent are left
+ * alone, and the selection shifts with the text it covered.
+ * Pure: returns the new text and selection.
+ */
+function outdentSelection(text, start, end) {
+  const lineStart = text.lastIndexOf("\n", start - 1) + 1;
+  /* A selection ending exactly at a line start does not touch that line. */
+  const effectiveEnd = end > start && text[end - 1] === "\n" ? end - 1 : end;
+  let lineEnd = text.indexOf("\n", effectiveEnd);
+  if (lineEnd === -1) lineEnd = text.length;
+  const lines = text.slice(lineStart, lineEnd).split("\n");
+  const removals = lines.map((l) => (l.startsWith("\t") ? 1 : Math.min(2, l.match(/^ */)[0].length)));
+  const next = lines.map((l, i) => l.slice(removals[i])).join("\n");
+  /* Only indent actually before the selection end shifts it: a caret
+     sitting inside the last line's indent clamps to that line's start. */
+  const last = lines.length - 1;
+  const lastLineStart = lineStart + lines.slice(0, last).reduce((sum, l) => sum + l.length + 1, 0);
+  const countedLast = end > effectiveEnd ? removals[last] : Math.min(removals[last], effectiveEnd - lastLineStart);
+  const removedBeforeEnd = removals.slice(0, last).reduce((sum, n) => sum + n, 0) + countedLast;
+  return {
+    value: text.slice(0, lineStart) + next + text.slice(lineEnd),
+    start: Math.max(lineStart, start - removals[0]),
+    end: end - removedBeforeEnd,
+  };
+}
 $("editor").addEventListener("keydown", (e) => {
   if ((e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey && (e.key === "q" || e.key === "Q")) {
     e.preventDefault();
@@ -941,9 +970,19 @@ $("editor").addEventListener("keydown", (e) => {
     touch();
     return;
   }
-  if (e.key !== "Tab" || e.shiftKey) return;
+  if (e.key !== "Tab") return;
   e.preventDefault();
   const ta = $("editor");
+  if (e.shiftKey) {
+    const next = outdentSelection(ta.value, ta.selectionStart, ta.selectionEnd);
+    if (next.value !== ta.value) {
+      ta.value = next.value;
+      ta.selectionStart = next.start;
+      ta.selectionEnd = next.end;
+      touch();
+    }
+    return;
+  }
   const start = ta.selectionStart, end = ta.selectionEnd;
   ta.value = ta.value.slice(0, start) + "  " + ta.value.slice(end);
   ta.selectionStart = ta.selectionEnd = start + 2;
