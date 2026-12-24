@@ -908,6 +908,36 @@ function quoteSelection(text, start, end) {
   };
 }
 /*
+ * Ctrl/Cmd+Shift+8 toggles the selected lines as a bullet list: every
+ * line the selection touches gains a "- " prefix (after any indent it
+ * already has, so nested items stay nested), and pressing it again
+ * (when every touched non-empty line is already a bullet, whatever
+ * marker it uses) strips the markers. With nothing selected it lists
+ * the current line. Blank lines are left alone.
+ * Pure: returns the new text and a selection covering the touched lines.
+ */
+function listSelection(text, start, end) {
+  const lineStart = text.lastIndexOf("\n", start - 1) + 1;
+  /* A selection ending exactly at a line start does not touch that line. */
+  const effectiveEnd = end > start && text[end - 1] === "\n" ? end - 1 : end;
+  let lineEnd = text.indexOf("\n", effectiveEnd);
+  if (lineEnd === -1) lineEnd = text.length;
+  const block = text.slice(lineStart, lineEnd);
+  const lines = block.split("\n");
+  const listed = lines.every((l) => l.trim() === "" || /^\s*[-*+]\s+/.test(l));
+  const next = lines.map((l) => {
+    if (l.trim() === "") return l;
+    if (listed) return l.replace(/^(\s*)[-*+]\s+/, "$1");
+    const indent = l.match(/^\s*/)[0];
+    return indent + "- " + l.slice(indent.length);
+  }).join("\n");
+  return {
+    value: text.slice(0, lineStart) + next + text.slice(lineEnd),
+    start: lineStart,
+    end: lineStart + next.length,
+  };
+}
+/*
  * Shift+Tab in the editor outdents the touched lines: up to two
  * leading spaces (the same step Tab inserts) come off every line the
  * selection touches, or just the current line with nothing selected.
@@ -937,6 +967,17 @@ function outdentSelection(text, start, end) {
   };
 }
 $("editor").addEventListener("keydown", (e) => {
+  /* Shift+8 is "*" on many layouts, so match the physical key too. */
+  if ((e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey && (e.key === "*" || e.key === "8" || e.code === "Digit8")) {
+    e.preventDefault();
+    const ta = $("editor");
+    const next = listSelection(ta.value, ta.selectionStart, ta.selectionEnd);
+    ta.value = next.value;
+    ta.selectionStart = next.start;
+    ta.selectionEnd = next.end;
+    touch();
+    return;
+  }
   if ((e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey && (e.key === "q" || e.key === "Q")) {
     e.preventDefault();
     const ta = $("editor");
