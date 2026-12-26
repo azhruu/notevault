@@ -972,6 +972,38 @@ function orderedListSelection(text, start, end) {
   };
 }
 /*
+ * Ctrl/Cmd+Shift+9 toggles the selected lines as a task list: every
+ * line the selection touches gains a "- [ ] " prefix (after any
+ * indent it already has, so nested items stay nested, and a bullet
+ * or numbered marker is replaced rather than stacked), and pressing
+ * it again (when every touched non-empty line is already a task,
+ * ticked or not) strips the markers. Blank lines are left alone,
+ * and with nothing selected it tasks the current line.
+ * Pure: returns the new text and a selection covering the touched lines.
+ */
+function taskListSelection(text, start, end) {
+  const lineStart = text.lastIndexOf("\n", start - 1) + 1;
+  /* A selection ending exactly at a line start does not touch that line. */
+  const effectiveEnd = end > start && text[end - 1] === "\n" ? end - 1 : end;
+  let lineEnd = text.indexOf("\n", effectiveEnd);
+  if (lineEnd === -1) lineEnd = text.length;
+  const block = text.slice(lineStart, lineEnd);
+  const lines = block.split("\n");
+  const tasked = lines.every((l) => l.trim() === "" || /^\s*[-*+]\s+\[[ xX]\]\s+/.test(l));
+  const next = lines.map((l) => {
+    if (l.trim() === "") return l;
+    if (tasked) return l.replace(/^(\s*)[-*+]\s+\[[ xX]\]\s+/, "$1");
+    const indent = l.match(/^\s*/)[0];
+    const content = l.slice(indent.length).replace(/^(\d+\.|[-*+])\s+(\[[ xX]\]\s+)?/, "");
+    return indent + "- [ ] " + content;
+  }).join("\n");
+  return {
+    value: text.slice(0, lineStart) + next + text.slice(lineEnd),
+    start: lineStart,
+    end: lineStart + next.length,
+  };
+}
+/*
  * Shift+Tab in the editor outdents the touched lines: up to two
  * leading spaces (the same step Tab inserts) come off every line the
  * selection touches, or just the current line with nothing selected.
@@ -1001,6 +1033,17 @@ function outdentSelection(text, start, end) {
   };
 }
 $("editor").addEventListener("keydown", (e) => {
+  /* Shift+9 is "(" on many layouts, so match the physical key too. */
+  if ((e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey && (e.key === "(" || e.key === "9" || e.code === "Digit9")) {
+    e.preventDefault();
+    const ta = $("editor");
+    const next = taskListSelection(ta.value, ta.selectionStart, ta.selectionEnd);
+    ta.value = next.value;
+    ta.selectionStart = next.start;
+    ta.selectionEnd = next.end;
+    touch();
+    return;
+  }
   /* Shift+7 is "&" on many layouts, so match the physical key too. */
   if ((e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey && (e.key === "&" || e.key === "7" || e.code === "Digit7")) {
     e.preventDefault();
