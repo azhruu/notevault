@@ -171,9 +171,18 @@ function renderMarkdown(src) {
     .replace(/~~([^~]+)~~/g, "<del>$1</del>")
     /* Highlight: `==text==` renders as <mark>, for the line that matters. */
     .replace(/==([^=]+)==/g, "<mark>$1</mark>")
-    /* Images first: `![alt](url)` would otherwise match the link rule below and leave a stray `!`. Only http(s) URLs, like links. */
-    .replace(/!\[([^\]]*)\]\((https?:[^)\s]+)\)/g, '<img src="$2" alt="$1">')
-    .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+    /* Images first: `![alt](url)` would otherwise match the link rule below and leave a stray `!`. Only http(s) URLs, like links.
+       Both take an optional quoted title -- `[text](url "title")`
+       and `![alt](url "title")` -- shown as the hover tooltip, as in
+       standard markdown; without one they render exactly as before.
+       A quote inside the alt text or URL is neutralised so it can
+       never break out of its attribute. */
+    .replace(/!\[([^\]]*)\]\((https?:[^)\s]+)(?:\s+(?:"([^"]*)"|'([^']*)'))?\)/g,
+      (m, alt, url, dq, sq) => '<img src="' + url.replace(/"/g, "%22") + '" alt="' + alt.replace(/"/g, "&quot;") + '"'
+        + ((dq || sq) ? ' title="' + (dq || sq).replace(/"/g, "&quot;") + '"' : "") + ">")
+    .replace(/\[([^\]]+)\]\((https?:[^)\s]+)(?:\s+(?:"([^"]*)"|'([^']*)'))?\)/g,
+      (m, text, url, dq, sq) => '<a href="' + url.replace(/"/g, "%22") + '" target="_blank" rel="noopener"'
+        + ((dq || sq) ? ' title="' + (dq || sq).replace(/"/g, "&quot;") + '"' : "") + ">" + text + "</a>")
     /* Bare URLs auto-link too: a pasted https:// address becomes a link
        without the [text](url) syntax. Only a URL at the start or after
        whitespace/a bracket matches, so the address inside an existing
