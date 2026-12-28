@@ -157,6 +157,26 @@ function parseTableSep(line) {
 
 function renderMarkdown(src) {
   const esc = src.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  /* Reference-style links: a definition line (`[docs]: https://… "title"`)
+     anywhere in the note (outside a code fence) is collected and hidden,
+     and `[text][docs]`, the collapsed `[docs][]` and the image form
+     `![alt][docs]` resolve through it, as in standard markdown. Labels
+     match case-insensitively with runs of whitespace collapsed, the
+     first definition of a label wins, only http(s) targets count (like
+     inline links), and a reference with no definition stays literal. */
+  const refs = new Map();
+  const refKey = (label) => label.trim().replace(/\s+/g, " ").toLowerCase();
+  let fenced = false;
+  const lines = esc.split("\n").map((line) => {
+    if (/^```(\S*)\s*$/.test(line)) { fenced = !fenced; return line; }
+    if (fenced) return line;
+    const def = /^\s{0,3}\[([^\]]+)\]:\s*(https?:\/\/[^\s]+)(?:\s+(?:"([^"]*)"|'([^']*)'))?\s*$/.exec(line);
+    if (!def) return line;
+    if (!refs.has(refKey(def[1]))) {
+      refs.set(refKey(def[1]), { url: def[2], title: def[3] || def[4] || "" });
+    }
+    return "";
+  });
   const inline = (s) => s
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
     .replace(/\*([^*]+)\*/g, "<em>$1</em>")
@@ -183,6 +203,17 @@ function renderMarkdown(src) {
     .replace(/\[([^\]]+)\]\((https?:[^)\s]+)(?:\s+(?:"([^"]*)"|'([^']*)'))?\)/g,
       (m, text, url, dq, sq) => '<a href="' + url.replace(/"/g, "%22") + '" target="_blank" rel="noopener"'
         + ((dq || sq) ? ' title="' + (dq || sq).replace(/"/g, "&quot;") + '"' : "") + ">" + text + "</a>")
+    /* Reference links and images resolve through the definitions
+       collected above; an unknown label is left exactly as written. */
+    .replace(/(!?)\[([^\]]+)\]\[([^\]]*)\]/g, (m, bang, text, label) => {
+      const ref = refs.get(refKey(label || text));
+      if (!ref) return m;
+      const title = ref.title ? ' title="' + ref.title.replace(/"/g, "&quot;") + '"' : "";
+      const url = ref.url.replace(/"/g, "%22");
+      return bang
+        ? '<img src="' + url + '" alt="' + text.replace(/"/g, "&quot;") + '"' + title + ">"
+        : '<a href="' + url + '" target="_blank" rel="noopener"' + title + ">" + text + "</a>";
+    })
     /* Bare URLs auto-link too: a pasted https:// address becomes a link
        without the [text](url) syntax. Only a URL at the start or after
        whitespace/a bracket matches, so the address inside an existing
@@ -214,7 +245,6 @@ function renderMarkdown(src) {
     html += "<blockquote>" + quoteBuf.map((q) => "<p>" + inline(q) + "</p>").join("") + "</blockquote>";
     inQuote = false; quoteBuf = [];
   };
-  const lines = esc.split("\n");
   /* Indexed loop: a table header needs to peek at the next line (the
      separator row) and consume the body rows that follow it. */
   for (let i = 0; i < lines.length; i++) {
