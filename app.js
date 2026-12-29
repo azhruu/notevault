@@ -166,10 +166,28 @@ function renderMarkdown(src) {
      inline links), and a reference with no definition stays literal. */
   const refs = new Map();
   const refKey = (label) => label.trim().replace(/\s+/g, " ").toLowerCase();
+  /* Footnotes: a definition line (`[^source]: the note`) anywhere in
+     the note (outside a code fence) is collected and hidden, and a
+     `[^source]` reference in the text becomes a numbered superscript
+     link to a footnote list gathered at the foot of the preview, as
+     in standard markdown. Numbers follow first-reference order (not
+     definition order), the first definition of a label wins, a
+     definition nobody references is not shown, and a reference with
+     no definition stays literal text. Labels are letters, digits,
+     `-` and `_`, so they are safe to use in the anchor ids. */
+  const footnotes = new Map(); // label -> definition text
+  const footnoteOrder = []; // labels in first-reference order
+  const footnoteRefs = new Map(); // label -> references seen so far
+  let renderingFootnotes = false; // a reference inside a definition stays literal
   let fenced = false;
   const lines = esc.split("\n").map((line) => {
     if (/^```(\S*)\s*$/.test(line)) { fenced = !fenced; return line; }
     if (fenced) return line;
+    const fnDef = /^\s{0,3}\[\^([A-Za-z0-9_-]+)\]:\s+(.+)$/.exec(line);
+    if (fnDef) {
+      if (!footnotes.has(fnDef[1])) footnotes.set(fnDef[1], fnDef[2].trim());
+      return "";
+    }
     const def = /^\s{0,3}\[([^\]]+)\]:\s*(https?:\/\/[^\s]+)(?:\s+(?:"([^"]*)"|'([^']*)'))?\s*$/.exec(line);
     if (!def) return line;
     if (!refs.has(refKey(def[1]))) {
@@ -213,6 +231,19 @@ function renderMarkdown(src) {
       return bang
         ? '<img src="' + url + '" alt="' + text.replace(/"/g, "&quot;") + '"' + title + ">"
         : '<a href="' + url + '" target="_blank" rel="noopener"' + title + ">" + text + "</a>";
+    })
+    /* Footnote references become numbered superscript links. The
+       first reference to a label carries the anchor id the footnote's
+       back-link returns to; repeats get their own id so ids stay
+       unique, and every reference shows the same number. */
+    .replace(/\[\^([A-Za-z0-9_-]+)\]/g, (m, label) => {
+      if (renderingFootnotes || !footnotes.has(label)) return m;
+      if (!footnoteOrder.includes(label)) footnoteOrder.push(label);
+      const seen = (footnoteRefs.get(label) || 0) + 1;
+      footnoteRefs.set(label, seen);
+      const number = footnoteOrder.indexOf(label) + 1;
+      const refId = "fnref-" + label + (seen > 1 ? "-" + seen : "");
+      return '<sup><a href="#fn-' + label + '" id="' + refId + '">' + number + "</a></sup>";
     })
     /* Bare URLs auto-link too: a pasted https:// address becomes a link
        without the [text](url) syntax. Only a URL at the start or after
@@ -352,6 +383,17 @@ function renderMarkdown(src) {
   if (inOrdered) html += "</ol>";
   if (inQuote) closeQuote();
   if (inCode) html += codeBlockHtml(codeBuf.join("\n"), codeLang); // unclosed fence still renders as code
+  /* The footnote list itself, in first-reference order, each entry
+     linking back to its first reference. The definition text runs
+     through inline() like any other text, so links and emphasis
+     work inside a footnote. */
+  if (footnoteOrder.length) {
+    renderingFootnotes = true;
+    html += '<hr><ol class="footnotes">' + footnoteOrder.map((label) =>
+      '<li id="fn-' + label + '">' + inline(footnotes.get(label)) +
+      ' <a href="#fnref-' + label + '" aria-label="Back to reference">\u21a9</a></li>'
+    ).join("") + "</ol>";
+  }
   return html || '<p style="color:var(--muted)">Preview appears here…</p>';
 }
 
