@@ -813,6 +813,57 @@ function importMarkdownText(text, filename) {
   return n;
 }
 
+/*
+ * Import a .json bundle written by Export all, closing the backup loop:
+ * the bundle is recognised by its app marker, every entry is sanitised
+ * the same way load() sanitises saved notes, and the notes merge into
+ * the vault (tags, pins, trash state and timestamps kept) instead of
+ * replacing it. An id that already exists here gets a fresh one, so
+ * importing your own backup never overwrites or duplicates an id.
+ * Returns the imported notes, or null when the text is not a bundle.
+ */
+function parseVaultBundle(text, now) {
+  let parsed;
+  try { parsed = JSON.parse(text); } catch { return null; }
+  if (!parsed || typeof parsed !== "object" || parsed.app !== "notevault" || !Array.isArray(parsed.notes)) return null;
+  const stamp = typeof now === "number" ? now : Date.now();
+  const clean = [];
+  for (const n of parsed.notes) {
+    if (!n || typeof n !== "object" || Array.isArray(n)) continue;
+    const updated = typeof n.updated === "number" && Number.isFinite(n.updated) ? n.updated : stamp;
+    clean.push({
+      id: typeof n.id === "number" && Number.isFinite(n.id) ? n.id : null,
+      title: typeof n.title === "string" ? n.title : "",
+      body: typeof n.body === "string" ? n.body : "",
+      tags: Array.isArray(n.tags)
+        ? [...new Set(n.tags.filter((t) => typeof t === "string")
+            .map((t) => t.trim().toLowerCase()).filter(Boolean).slice(0, 10))]
+        : [],
+      pinned: n.pinned === true,
+      deleted: n.deleted === true,
+      deletedAt: typeof n.deletedAt === "number" && Number.isFinite(n.deletedAt) ? n.deletedAt : null,
+      created: typeof n.created === "number" && Number.isFinite(n.created) ? n.created : updated,
+      updated,
+    });
+  }
+  return clean;
+}
+function importVaultText(text) {
+  const imported = parseVaultBundle(text);
+  if (!imported) return null;
+  const taken = new Set(notes.map((n) => n.id));
+  let fresh = Date.now();
+  for (const n of imported) {
+    if (n.id === null || taken.has(n.id)) {
+      while (taken.has(fresh)) fresh++;
+      n.id = fresh++;
+    }
+    taken.add(n.id);
+  }
+  notes = [...imported, ...notes];
+  return imported;
+}
+
 function renderAll() { renderTagFilter(); renderList(); renderEditor(); renderTrashButtons(); }
 
 /* Trash button shows how many notes are in the bin and lights up in the trash view. */
@@ -864,12 +915,21 @@ $("importFile").addEventListener("change", () => {
   for (const file of files) {
     const reader = new FileReader();
     reader.onload = () => {
-      const n = importMarkdownText(String(reader.result || ""), file.name);
-      if (!firstNew) firstNew = n;
+      const text = String(reader.result || "");
+      if (/\.json$/i.test(file.name)) {
+        const imported = importVaultText(text);
+        if (!imported) alert(`"${file.name}" is not a NoteVault .json bundle, so nothing was imported from it.`);
+        else if (!firstNew) firstNew = imported.find((n) => !n.deleted) || null;
+      } else {
+        const n = importMarkdownText(text, file.name);
+        if (!firstNew) firstNew = n;
+      }
       if (--pending === 0) {
-        /* Imported notes are live, so leave the trash view to show them. */
-        if (trashView) { trashView = false; activeTag = null; }
-        activeId = firstNew.id;
+        if (firstNew) {
+          /* Imported live notes show in the vault, so leave the trash view. */
+          if (trashView) { trashView = false; activeTag = null; }
+          activeId = firstNew.id;
+        }
         save(); renderAll();
       }
     };
