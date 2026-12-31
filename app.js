@@ -1173,7 +1173,52 @@ function outdentSelection(text, start, end) {
     end: end - removedBeforeEnd,
   };
 }
+/*
+ * Ctrl/Cmd+Alt+1 to Ctrl/Cmd+Alt+6 set the touched lines as headings
+ * of that level: an existing heading marker is replaced rather than
+ * stacked, and pressing the same level again (when every touched
+ * non-empty line is already that level) strips the markers back to
+ * plain text. With nothing selected it heads the current line.
+ * Blank lines are left alone, and a "#tag" with no space after the
+ * hashes is not a heading, so it gains a marker like plain text.
+ * Pure: returns the new text and a selection covering the touched lines.
+ */
+function headingSelection(text, start, end, level) {
+  const lineStart = text.lastIndexOf("\n", start - 1) + 1;
+  /* A selection ending exactly at a line start does not touch that line. */
+  const effectiveEnd = end > start && text[end - 1] === "\n" ? end - 1 : end;
+  let lineEnd = text.indexOf("\n", effectiveEnd);
+  if (lineEnd === -1) lineEnd = text.length;
+  const block = text.slice(lineStart, lineEnd);
+  const lines = block.split("\n");
+  const marker = "#".repeat(level) + " ";
+  const headed = lines.every((l) => l.trim() === "" || l.startsWith(marker));
+  const next = lines.map((l) => {
+    if (l.trim() === "") return l;
+    const content = l.replace(/^#{1,6}\s+/, "");
+    return headed ? content : marker + content;
+  }).join("\n");
+  return {
+    value: text.slice(0, lineStart) + next + text.slice(lineEnd),
+    start: lineStart,
+    end: lineStart + next.length,
+  };
+}
 $("editor").addEventListener("keydown", (e) => {
+  /* Alt+digit can type a special character on some layouts, so match
+     the physical key too. */
+  if ((e.ctrlKey || e.metaKey) && e.altKey && !e.shiftKey &&
+      /^Digit[1-6]$/.test(e.code || "")) {
+    e.preventDefault();
+    const ta = $("editor");
+    const next = headingSelection(ta.value, ta.selectionStart, ta.selectionEnd,
+      Number(e.code.slice("Digit".length)));
+    ta.value = next.value;
+    ta.selectionStart = next.start;
+    ta.selectionEnd = next.end;
+    touch();
+    return;
+  }
   /* Shift+9 is "(" on many layouts, so match the physical key too. */
   if ((e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey && (e.key === "(" || e.key === "9" || e.code === "Digit9")) {
     e.preventDefault();
