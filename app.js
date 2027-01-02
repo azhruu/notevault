@@ -245,6 +245,17 @@ function renderMarkdown(src) {
       const refId = "fnref-" + label + (seen > 1 ? "-" + seen : "");
       return '<sup><a href="#fn-' + label + '" id="' + refId + '">' + number + "</a></sup>";
     })
+    /* Angle-bracket autolinks, as in standard markdown: <https://…>
+       and <name@example.com> become links showing the address itself.
+       The source is already escaped, so the brackets arrive as
+       &lt; / &gt;; only http(s) URLs and real email shapes match, so
+       <not a link> and other schemes stay literal text. This runs
+       before the bare-URL rule below so the address inside the
+       brackets is wrapped once, not twice. */
+    .replace(/&lt;(https?:\/\/[^\s]+?)&gt;/g,
+      (m, url) => '<a href="' + url.replace(/"/g, "%22") + '" target="_blank" rel="noopener">' + url + "</a>")
+    .replace(/&lt;([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})&gt;/g,
+      '<a href="mailto:$1">$1</a>')
     /* Bare URLs auto-link too: a pasted https:// address becomes a link
        without the [text](url) syntax. Only a URL at the start or after
        whitespace/a bracket matches, so the address inside an existing
@@ -501,6 +512,7 @@ function noteSnippet(body) {
     .replace(/^\[([ xX])\]\s+/, "")
     .replace(/!\[([^\]]*)\]\([^)]*\)/g, "$1")
     .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/<((?:https?:\/\/[^\s>]+)|(?:[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}))>/g, "$1")
     .replace(/[*_`~]/g, "");
   return plain.length > 60 ? plain.slice(0, 60).trimEnd() + "…" : plain;
 }
